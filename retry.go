@@ -74,6 +74,9 @@ func DoValue[T any](ctx context.Context, b Backoff, f RetryFuncValue[T]) (T, err
 
 		next, stop := b(attempt)
 		if stop {
+			if cause := context.Cause(ctx); cause != nil {
+				return nilT, errors.Join(cause, rerr.Unwrap())
+			}
 			return nilT, rerr.Unwrap()
 		}
 		lastErr = rerr.Unwrap()
